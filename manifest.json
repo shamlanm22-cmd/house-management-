@@ -1,0 +1,9 @@
+{
+  "name": "House Management",
+  "short_name": "House Management",
+  "start_url": "/house-management-/",
+  "scope": "/house-management-/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
+}
