@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Home Manager</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1f8a5b">
+<meta name="author" content="Abdul Azeez Version">
+<meta name="version" content="2.0">
+<style>
+:root{--bg:#f6f8f7;--card:#fff;--ink:#14231c;--mute:#5d6e65;--line:#dfe7e3;--g:#1f8a5b;--g2:#d9f1e5;--b:#2a6fdb;--b2:#e0ebfb;--warn:#b86e00;--warn2:#fdf0d8;--bad:#c2372b;--bad2:#fbe3e0;--nav:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1612;--card:#17221c;--ink:#e6f0ea;--mute:#93a79b;--line:#26352c;--g:#4cc38a;--g2:#1c3a2c;--b:#7aa9ff;--b2:#1b2a45;--warn:#f0b04a;--warn2:#3a2c12;--bad:#ff8a7d;--bad2:#40201c;--nav:#121c17}}
+:root[data-theme="dark"]{--bg:#0e1612;--card:#17221c;--ink:#e6f0ea;--mute:#93a79b;--line:#26352c;--g:#4cc38a;--g2:#1c3a2c;--b:#7aa9ff;--b2:#1b2a45;--warn:#f0b04a;--warn2:#3a2c12;--bad:#ff8a7d;--bad2:#40201c;--nav:#121c17}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+html{-webkit-text-size-adjust:100%}body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}button{touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Noto Sans Malayalam","Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 14px}h2{font-size:17px;margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.mute{color:var(--mute);font-size:14px}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600}
+.ok{background:var(--g2);color:var(--g)}.soon{background:var(--warn2);color:var(--warn)}.bad{background:var(--bad2);color:var(--bad)}.info{background:var(--b2);color:var(--b)}
+button{font:inherit;border:0;border-radius:14px;padding:10px 16px;background:var(--g);color:#fff;font-weight:600;cursor:pointer;transition:transform .12s}
+button:active{transform:scale(.96)}
+button.ghost{background:var(--b2);color:var(--b)}button.danger{background:var(--bad2);color:var(--bad)}
+button.sm{padding:6px 12px;font-size:14px}
+.marq{overflow:hidden;border-radius:18px;background:linear-gradient(90deg,var(--g),var(--b));color:#fff;cursor:pointer;box-shadow:0 0 18px rgba(42,111,219,.35);margin-bottom:14px}
+.marq .t{display:flex;width:max-content;animation:sc 22s linear infinite;padding:12px 0}
+.marq span{padding:0 36px;white-space:nowrap;font-weight:600}
+@keyframes sc{to{transform:translateX(-50%)}}
+body.calm .marq .t{animation:none;width:auto;flex-wrap:wrap}body.calm .marq .dup{display:none}
+body.calm *{transition:none!important}
+.big{font-size:44px;font-weight:700;line-height:1;color:var(--g)}
+.seg{display:flex;background:var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;background:transparent;color:var(--mute)}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--nav);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;background:transparent;color:var(--mute);padding:6px 2px;font-size:11px}nav button.on{color:var(--g)}
+nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:f .2s}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:90vh;max-height:90dvh;overflow:auto;border-radius:24px 24px 0 0;padding:18px;animation:u .25s}
+.sheet.mid{border-radius:24px;margin:auto 16px;max-height:80vh}
+.ov.c{align-items:center}
+@keyframes f{from{opacity:0}}@keyframes u{from{transform:translateY(40px);opacity:0}}
+body.calm .ov,body.calm .sheet{animation:none}
+.btns{display:flex;gap:10px;margin-top:16px}.btns button{flex:1}
+.rec{border-top:1px solid var(--line);padding:10px 0}
+textarea{min-height:120px;font-family:monospace;font-size:12px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:30}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--mute);font-weight:600}th,td{padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}tfoot td{font-weight:700}
+@media print{:root:root:root{--bg:#fff;--card:#fff;--ink:#000;--line:#aaa;--mute:#333}nav,.noprint,body::before{display:none!important}body{padding:0}main{max-width:none}.card{border:0}.tw{overflow:visible}th,td{white-space:normal;word-break:break-word}table{font-size:11px}}@page{size:A4;margin:14mm}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+var NAMES={azeez:"അബ്ദുൾ അസീസ്",shamla:"ഷംല"};
+var GAP=25,VER="2.0",MAKER="Abdul Azeez Version";var S={tab:"home",acc:"azeez"},D;
+function dt(s){return typeof s=="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s:""}
+function ns(v){return v==null?"":String(v)}
+function norm(x){var o={v:2,gas:{azeez:[],shamla:[]},inv:{items:[],cats:[]},theme:"system",calm:false,gap:25};if(!x||typeof x!="object")return o;
+ ["azeez","shamla"].forEach(function(k){var a=x.gas&&Array.isArray(x.gas[k])?x.gas[k]:[];o.gas[k]=a.filter(function(r){return r&&typeof r=="object"}).map(function(r,i){return{id:ns(r.id)||("g"+Date.now()+i),book:dt(r.book),ref:ns(r.ref),del:dt(r.del),price:ns(r.price),start:dt(r.start),paid:!!r.paid,pdate:dt(r.pdate),upi:ns(r.upi),note:ns(r.note)}}).filter(function(r){return r.book||r.del})});
+ var iv=x.inv&&typeof x.inv=="object"?x.inv:{};
+ o.inv.cats=Array.isArray(iv.cats)?iv.cats.filter(function(c){return typeof c=="string"&&c}):[];
+ o.inv.items=(Array.isArray(iv.items)?iv.items:[]).filter(function(i){return i&&typeof i=="object"&&i.name}).map(function(i,n){return{id:ns(i.id)||("i"+Date.now()+n),name:ns(i.name),cat:ns(i.cat)||CATS[9],unit:ns(i.unit)||"എണ്ണം",min:ns(i.min),exp:dt(i.exp),note:ns(i.note),tx:(Array.isArray(i.tx)?i.tx:[]).filter(function(t){return t&&isFinite(+t.q)}).map(function(t,m){return{id:ns(t.id)||("t"+Date.now()+m),d:dt(t.d)||today(),k:["open","add","reduce","adjust"].indexOf(t.k)>=0?t.k:"adjust",q:+t.q,p:ns(t.p),n:ns(t.n),ts:+t.ts||0}})}});
+ o.inv.items.forEach(function(i){if(o.inv.cats.indexOf(i.cat)<0&&CATS.indexOf(i.cat)<0)o.inv.cats.push(i.cat)});
+ if(["light","dark","system"].indexOf(x.theme)>=0)o.theme=x.theme;o.calm=!!x.calm;var g=+x.gap;if(g>=1&&g<=90)o.gap=Math.round(g);return o}
+function load(){var r=null;try{r=JSON.parse(localStorage.getItem("shm:v1"))}catch(e){r=null}D=norm(r);GAP=D.gap}
+function save(){try{localStorage.setItem("shm:v1",JSON.stringify(D))}catch(e){toast("സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല")}}
+function $(h){var d=document.createElement("div");d.innerHTML=h;return d.firstElementChild}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function utc(s){var p=s.split("-");return Date.UTC(+p[0],+p[1]-1,+p[2])}
+function today(){return ymd(new Date())}
+function plus(s,n){var d=new Date(utc(s));d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function diff(a,b){return Math.round((utc(a)-utc(b))/864e5)}
+function fmt(s){if(!s)return"-";var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function elig(k){var L=D.gas[k],r=L.filter(function(x){return x.del}).sort(function(a,b){return a.del<b.del?1:-1})[0],
+ pb=L.filter(function(x){return x.book&&!x.del&&(!r||x.book>=r.del)}).sort(function(a,b){return a.book<b.book?1:-1})[0];
+ if(!r)return pb?{none:true,k:k,text:"ബുക്കിംഗ് കഴിഞ്ഞു, ഡെലിവറി കാത്തിരിക്കുന്നു",cls:"info"}:{none:true,k:k,text:"ഡെലിവറി രേഖ ഇല്ല",cls:"info"};
+ var e=plus(r.del,GAP),left=diff(e,today()),text,cls;
+ if(pb){text="ബുക്കിംഗ് കഴിഞ്ഞു ("+fmt(pb.book)+"), ഡെലിവറി കാത്തിരിക്കുന്നു";cls="info"}
+ else if(left<=0){text="ബുക്ക് ചെയ്യാം";cls="ok"}
+ else if(left==1){text="നാളെ മുതൽ ബുക്ക് ചെയ്യാം (ഓർമ്മപ്പെടുത്തൽ)";cls="soon"}
+ else if(left<=3){text="ഉടൻ യോഗ്യമാകും ("+left+" ദിവസം)";cls="soon"}
+ else{text="കാത്തിരിക്കുക";cls="info"}
+ return{k:k,last:r.del,date:e,left:left,text:text,cls:cls}}
+function toast(m){var t=$('<div class="toast">'+esc(m)+'</div>');document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
+var OVS=[],SKIP=0;
+function openOv(o){o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o);OVS.push(o);try{history.pushState({ov:1},"")}catch(e){}}
+function closeOv(o,pop){var i=OVS.indexOf(o);if(i<0)return;OVS.splice(i,1);if(o.parentNode)o.parentNode.removeChild(o);if(!pop){SKIP++;try{history.back()}catch(e){SKIP--}setTimeout(function(){SKIP=0},600)}}
+window.addEventListener("popstate",function(){if(SKIP>0){SKIP--;return}var o=OVS[OVS.length-1];if(o)closeOv(o,true)});
+function native(){return!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}
+function outFile(name,mime,text){var P=window.Capacitor&&Capacitor.Plugins;
+ function web(){try{var bl=new Blob([text],{type:mime+";charset=utf-8"}),f=new File([bl],name,{type:mime});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:name}).catch(function(){});
+  var l=document.createElement("a");l.href=URL.createObjectURL(bl);l.download=name;document.body.appendChild(l);l.click();l.remove();toast("ഫയൽ സേവ് ചെയ്തു")}catch(e){toast("ഫയൽ ഉണ്ടാക്കാൻ കഴിഞ്ഞില്ല")}}
+ if(P&&P.Filesystem&&P.Share){P.Filesystem.writeFile({path:name,data:text,directory:"CACHE",encoding:"utf8"}).then(function(r){return P.Share.share({title:name,url:r.uri})}).catch(web)}else web()}
+function confirmBox(title,body,ok){var o=$('<div class="ov c"><div class="sheet mid"><h2 style="margin-top:0">'+esc(title)+'</h2><div>'+body+'</div><div class="btns"><button class="ghost" data-x>റദ്ദാക്കുക</button><button data-ok>ശരി, സ്ഥിരീകരിക്കുക</button></div></div></div>');
+ o.querySelector("[data-x]").onclick=function(){closeOv(o)};o.querySelector("[data-ok]").onclick=function(){closeOv(o);ok()};openOv(o)}
+function applyTheme(){var r=document.documentElement;if(D.theme=="system")r.removeAttribute("data-theme");else r.setAttribute("data-theme",D.theme);document.body.classList.toggle("calm",!!D.calm)}
+function counter(el,n){if(D.calm||n<=0){el.textContent=n;return}var i=0,st=Math.max(1,Math.ceil(n/20));var t=setInterval(function(){i=Math.min(n,i+st);el.textContent=i;if(i>=n)clearInterval(t)},30)}
+var ICON={home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',gas:'<path d="M12 2c3 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 0-6 2-10z"/>',inv:'<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',rep:'<path d="M5 20V10M12 20V4M19 20v-7"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};
+function renderNav(){var n=document.getElementById("nav");n.innerHTML="";[["home","ഹോം"],["gas","ഗ്യാസ്"],["inv","ഇൻവെന്ററി"],["rep","റിപ്പോർട്ട്"],["set","ക്രമീകരണം"]].forEach(function(t){var b=$('<button class="'+(S.tab==t[0]?"on":"")+'"><svg viewBox="0 0 24 24">'+ICON[t[0]]+'</svg>'+t[1]+'</button>');b.onclick=function(){S.tab=t[0];render()};n.appendChild(b)})}
+function render(k){renderNav();var a=document.getElementById("app");a.innerHTML="";({home:home,gas:gas,rep:reports,inv:inv,set:settings})[S.tab](a);if(!k)window.scrollTo(0,0)}
+function home(a){a.innerHTML="<h1>സ്മാർട്ട് ഹോം മാനേജർ</h1>";
+ var items=["azeez","shamla"].map(elig);
+ var line=items.map(function(e){return'<span>'+esc(NAMES[e.k])+": "+(e.none?e.text:(e.left<=0?"ബുക്കിംഗ് യോഗ്യം, "+fmt(e.date)+" മുതൽ":fmt(e.date)+", "+e.left+" ദിവസം ബാക്കി")+" · "+e.text)+'</span>'}).join("");
+ var m=$('<div class="marq" role="button" tabindex="0"><div class="t">'+line+'<span class="dup" aria-hidden="true">'+line+'</span></div></div>');
+ m.onkeydown=function(ev){if(ev.key=="Enter"||ev.key==" "){ev.preventDefault();m.click()}};m.onclick=function(){var best=items.filter(function(e){return!e.none}).sort(function(x,y){return x.left-y.left})[0]||items[0];S.acc=best.k;S.tab="gas";render()};
+ a.appendChild(m);
+ items.forEach(function(e){var c=$('<div class="card"><div class="row"><b>'+esc(NAMES[e.k])+'</b><span class="chip '+e.cls+'">'+esc(e.text)+'</span></div>'+(e.none?'<p class="mute">ആദ്യ ഡെലിവറി ചേർക്കുക.</p>':'<div class="row" style="margin-top:10px"><div><div class="big" data-n>0</div><div class="mute">ദിവസം ബാക്കി</div></div><div class="mute" style="text-align:right">അവസാന ഡെലിവറി<br>'+fmt(e.last)+'<br>അടുത്ത ബുക്കിംഗ്<br><b>'+fmt(e.date)+'</b></div></div>')+'</div>');
+  c.onclick=function(){S.acc=e.k;S.tab="gas";render()};a.appendChild(c);var n=c.querySelector("[data-n]");if(n)counter(n,Math.max(0,e.left))});
+ invCard(a);var pend=0;["azeez","shamla"].forEach(function(k){D.gas[k].forEach(function(r){if(r.del&&!r.paid)pend++})});
+ a.appendChild($('<div class="card row"><span>പേയ്മെന്റ് ബാക്കി</span><span class="chip '+(pend?"bad":"ok")+'">'+pend+'</span></div>'));
+ a.appendChild($('<p class="mute" style="text-align:center">'+esc(MAKER)+" · v"+VER+"</p>"))}
+function gas(a){a.innerHTML="<h1>ഗ്യാസ്</h1>";
+ var sg=$('<div class="seg"></div>');["azeez","shamla"].forEach(function(k){var b=$('<button class="'+(S.acc==k?"on":"")+'">'+esc(NAMES[k])+'</button>');b.onclick=function(){S.acc=k;render()};sg.appendChild(b)});a.appendChild(sg);
+ var e=elig(S.acc);a.appendChild($('<div class="card"><div class="row"><b>ബുക്കിംഗ് നില</b><span class="chip '+e.cls+'">'+esc(e.text)+'</span></div>'+(e.none?'':'<p class="mute" style="margin:8px 0 0">അടുത്ത യോഗ്യതാ തീയതി: <b>'+fmt(e.date)+'</b>'+(e.left>0?' ('+e.left+' ദിവസം ബാക്കി)':'')+'</p>')+'</div>'));
+ var add=$('<button style="width:100%">+ പുതിയ രേഖ ചേർക്കുക</button>');add.onclick=function(){form()};a.appendChild(add);
+ var list=D.gas[S.acc].slice().sort(function(x,y){var p=x.del||x.book||"",q=y.del||y.book||"";return p<q?1:p>q?-1:0});
+ var c=$('<div class="card" style="margin-top:12px"></div>');
+ if(!list.length)c.innerHTML='<p class="mute">ഇതുവരെ രേഖകൾ ഇല്ല. ഡെലിവറി തീയതി ചേർത്താൽ '+GAP+' ദിവസ കണക്ക് തുടങ്ങും.</p>';
+ list.forEach(function(r){var d=$('<div class="rec"><div class="row"><b>'+(r.del?"ഡെലിവറി "+fmt(r.del):"ബുക്കിംഗ് "+fmt(r.book))+'</b><span class="chip '+(r.del?(r.paid?"ok":"bad"):"info")+'">'+(r.del?(r.paid?"പണം നൽകി":"പണം ബാക്കി"):"ഡെലിവറി കാത്തിരിക്കുന്നു")+'</span></div><div class="mute">'+(r.book?"ബുക്കിംഗ്: "+fmt(r.book)+(r.ref?" ("+esc(r.ref)+")":"")+"<br>":"")+(r.price?"വില: ₹"+esc(r.price)+"<br>":"")+(r.paid?"പണം നൽകിയത്: "+fmt(r.pdate)+" UPI"+(r.upi?" "+esc(r.upi):"")+"<br>":"")+(r.start?"ഉപയോഗം തുടങ്ങിയത്: "+fmt(r.start)+"<br>":"")+esc(r.note)+'</div><div class="btns" style="margin-top:8px"></div></div>');
+  var bt=d.querySelector(".btns");
+  if(r.del&&!r.paid){var p=$('<button class="sm">പണം രേഖപ്പെടുത്തുക</button>');p.onclick=function(){form(r,true)};bt.appendChild(p)}
+  var ed=$('<button class="sm ghost">തിരുത്തുക</button>');ed.onclick=function(){form(r)};bt.appendChild(ed);
+  var dl=$('<button class="sm danger">ഇല്ലാതാക്കുക</button>');dl.onclick=function(){confirmBox("രേഖ ഇല്ലാതാക്കണോ?","<p>"+esc(NAMES[S.acc])+" - "+fmt(r.del||r.book)+"</p>",function(){D.gas[S.acc]=D.gas[S.acc].filter(function(x){return x.id!=r.id});save();render();toast("ഇല്ലാതാക്കി")})};bt.appendChild(dl);
+  c.appendChild(d)});a.appendChild(c)}
+function form(r,payOnly){var k=S.acc,isNew=!r;r=r||{id:Date.now()+""};
+ function f(id,lb,ty,v,ph){return'<label for="'+id+'">'+lb+'</label><input id="'+id+'" type="'+ty+'" value="'+esc(v||"")+'"'+(ph?' placeholder="'+ph+'"':"")+'>'}
+ var o=$('<div class="ov"><div class="sheet"><h2 style="margin-top:0">'+esc(NAMES[k])+(isNew?" - പുതിയ രേഖ":" - തിരുത്തൽ")+'</h2><div id="fm">'+f("book","ബുക്കിംഗ് തീയതി","date",r.book)+f("ref","ബുക്കിംഗ് റഫറൻസ് നമ്പർ","text",r.ref)+f("del","ഡെലിവറി തീയതി","date",r.del)+f("price","സിലിണ്ടർ വില (₹)","number",r.price)+f("start","ഗ്യാസ് ഉപയോഗം തുടങ്ങിയ തീയതി","date",r.start)+'<label><input type="checkbox" id="paid" style="width:auto" '+(r.paid||payOnly?"checked":"")+'> പണം നൽകി (UPI)</label>'+f("pdate","പണം നൽകിയ തീയതി","date",r.pdate||(payOnly?today():""))+f("upi","UPI ട്രാൻസാക്ഷൻ റഫറൻസ്","text",r.upi)+f("note","കുറിപ്പ്","text",r.note)+'<label><input type="checkbox" id="ovr" style="width:auto"> '+GAP+' ദിവസത്തിന് മുൻപ് ബുക്ക് ചെയ്യാൻ അനുവദിക്കുക (ഓവർറൈഡ്)</label><p class="mute" id="err" style="color:var(--bad)"></p></div><div class="btns"><button class="ghost" id="cx">റദ്ദാക്കുക</button><button id="sv">സേവ് ചെയ്യുക</button></div></div></div>');
+ openOv(o);var g=function(i){return o.querySelector("#"+i)};
+ g("cx").onclick=function(){closeOv(o)};
+ g("sv").onclick=function(){var n={id:r.id,book:g("book").value,ref:g("ref").value.trim(),del:g("del").value,price:g("price").value,start:g("start").value,paid:g("paid").checked,pdate:g("pdate").value,upi:g("upi").value.trim(),note:g("note").value.trim()},err="";
+  if(!n.book&&!n.del)err="ബുക്കിംഗ് അല്ലെങ്കിൽ ഡെലിവറി തീയതി ചേർക്കുക.";
+  else if(n.paid&&!n.pdate)err="പണം നൽകിയ തീയതി ചേർക്കുക.";
+  else if(n.del&&n.book&&n.del<n.book)err="ഡെലിവറി തീയതി ബുക്കിംഗിന് മുൻപാകാൻ പാടില്ല.";
+  else if(n.del&&n.del>today())err="ഡെലിവറി തീയതി ഇന്നത്തേതിന് ശേഷമാകാൻ പാടില്ല.";
+  else if(n.paid&&n.pdate>today())err="പണം നൽകിയ തീയതി ഇന്നത്തേതിന് ശേഷമാകാൻ പാടില്ല.";
+  else if(n.price!==""&&!(+n.price>=0))err="വില ശരിയായി ചേർക്കുക.";
+  if(!n.paid){n.pdate="";n.upi=""}
+  var others=D.gas[k].filter(function(x){return x.id!=r.id});
+  if(!err&&n.del&&others.some(function(x){return x.del==n.del}))err="ഈ ഡെലിവറി തീയതി ഇതിനകം ഉണ്ട് (ഇരട്ട രേഖ).";
+  if(!err&&n.ref&&others.some(function(x){return x.ref==n.ref}))err="ഈ റഫറൻസ് നമ്പർ ഇതിനകം ഉണ്ട്.";
+  if(!err&&n.book&&!g("ovr").checked){var prev=others.filter(function(x){return x.del&&x.del<=n.book}).sort(function(a,b){return a.del<b.del?1:-1})[0];
+   if(prev&&diff(n.book,prev.del)<GAP)err="അവസാന ഡെലിവറി ("+fmt(prev.del)+") കഴിഞ്ഞ് "+GAP+" ദിവസം ആയിട്ടില്ല. "+fmt(plus(prev.del,GAP))+" മുതൽ ബുക്ക് ചെയ്യാം, അല്ലെങ്കിൽ ഓവർറൈഡ് തിരഞ്ഞെടുക്കുക."}
+  if(err){g("err").textContent=err;return}
+  var sum="<p>"+(n.book?"ബുക്കിംഗ്: "+fmt(n.book)+"<br>":"")+(n.del?"ഡെലിവറി: "+fmt(n.del)+"<br>":"")+(n.price?"വില: ₹"+esc(n.price)+"<br>":"")+(n.paid?"പണം: "+fmt(n.pdate)+"<br>":"")+"</p>";
+  confirmBox(isNew?"പുതിയ രേഖ സേവ് ചെയ്യണോ?":"മാറ്റങ്ങൾ സേവ് ചെയ്യണോ?",sum,function(){var arr=D.gas[k].filter(function(x){return x.id!=r.id});arr.push(n);D.gas[k]=arr;save();closeOv(o);render();toast("സേവ് ചെയ്തു")})}}
+function settings(a){a.innerHTML="<h1>ക്രമീകരണം</h1>";
+ var c=$('<div class="card"><b>തീം</b><div class="seg" style="margin-top:8px"></div><label><input type="checkbox" id="calm" style="width:auto" '+(D.calm?"checked":"")+'> ആനിമേഷൻ കുറയ്ക്കുക / ഒഴിവാക്കുക</label></div>');
+ var sg=c.querySelector(".seg");[["light","ലൈറ്റ്"],["dark","ഡാർക്ക്"],["system","സിസ്റ്റം"]].forEach(function(t){var b=$('<button class="'+(D.theme==t[0]?"on":"")+'">'+t[1]+'</button>');b.onclick=function(){D.theme=t[0];save();applyTheme();render()};sg.appendChild(b)});
+ c.querySelector("#calm").onchange=function(){D.calm=this.checked;save();applyTheme()};a.appendChild(c);
+ var n=$('<div class="card"><b>ബുക്കിംഗ് ഇടവേള</b><p class="mute">അവസാന ഡെലിവറി കഴിഞ്ഞ് അടുത്ത ബുക്കിംഗിന് വേണ്ട ഏറ്റവും കുറഞ്ഞ ദിവസം. നിലവിലെ കേന്ദ്ര നിബന്ധന: 25 ദിവസം (നഗരം/ഗ്രാമം).</p><label for="gp">ദിവസം</label><input id="gp" type="number" min="1" max="90" value="'+GAP+'"><div class="btns"><button id="gs">സേവ് ചെയ്യുക</button></div></div>');
+ n.querySelector("#gs").onclick=function(){var v=Math.round(+n.querySelector("#gp").value);if(!(v>=1&&v<=90))return toast("1 മുതൽ 90 വരെ നൽകുക");D.gap=v;GAP=v;save();toast("സേവ് ചെയ്തു")};a.appendChild(n);
+ var b=$('<div class="card"><b>ബാക്കപ്പ് / പുനഃസ്ഥാപനം</b><p class="mute">ബാക്കപ്പ് പകർത്തി സുരക്ഷിതമായി സൂക്ഷിക്കുക. പുനഃസ്ഥാപിക്കാൻ പേസ്റ്റ് ചെയ്യുക.</p><textarea id="js"></textarea><div class="btns"><button class="ghost" id="mk">ബാക്കപ്പ് ഉണ്ടാക്കുക</button><button id="rs">പുനഃസ്ഥാപിക്കുക</button></div></div>');
+ var ta=b.querySelector("#js");
+ b.querySelector("#mk").onclick=function(){ta.value=JSON.stringify(D);ta.select();try{navigator.clipboard.writeText(ta.value).then(function(){toast("പകർത്തി")},function(){toast("തിരഞ്ഞെടുത്തു, പകർത്തുക")})}catch(e){toast("തിരഞ്ഞെടുത്തു, പകർത്തുക")}};
+ b.querySelector("#rs").onclick=function(){var x;try{x=JSON.parse(ta.value)}catch(e){return toast("ബാക്കപ്പ് ശരിയല്ല")}doRestore(x)};
+ var fb=$('<div class="card"><b>ഫയൽ ബാക്കപ്പ്</b><p class="mute">ഡാറ്റ JSON ഫയലായി സൂക്ഷിക്കുക/പങ്കിടുക. പുതിയ ഫോണിൽ ഈ ഫയൽ തിരഞ്ഞെടുത്ത് പുനഃസ്ഥാപിക്കാം.</p><div class="btns"><button class="ghost" id="fs">ഫയലായി സേവ് / പങ്കിടുക</button><button id="fr">ഫയലിൽ നിന്ന്</button></div><input type="file" id="ff" accept=".json,application/json" style="display:none"></div>');
+ fb.querySelector("#fs").onclick=function(){outFile("smart-home-backup-"+today()+".json","application/json",JSON.stringify(D))};
+ fb.querySelector("#fr").onclick=function(){fb.querySelector("#ff").click()};
+ fb.querySelector("#ff").onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var x;try{x=JSON.parse(rd.result)}catch(e){return toast("ബാക്കപ്പ് ശരിയല്ല")}doRestore(x)};rd.readAsText(f);this.value=""};
+ a.appendChild(b);a.appendChild(fb);
+ a.appendChild($('<div class="card"><b>ആപ്പിനെക്കുറിച്ച്</b><p class="mute">Smart Home Manager<br>'+esc(MAKER)+' · പതിപ്പ് '+VER+'<br>ഡാറ്റ ഈ ഫോണിൽ മാത്രം സൂക്ഷിക്കുന്നു. പാസ്‌വേഡ് ആവശ്യമില്ല.</p></div>'))}
+function doRestore(x){if(!x||typeof x!="object"||!x.gas||!Array.isArray(x.gas.azeez)||!Array.isArray(x.gas.shamla))return toast("ബാക്കപ്പ് ശരിയല്ല");
+ confirmBox("ഇപ്പോഴത്തെ ഡാറ്റ മാറ്റണോ?","<p>നിലവിലുള്ള എല്ലാ രേഖകളും ബാക്കപ്പിലുള്ളവ കൊണ്ട് മാറ്റപ്പെടും.</p>",function(){D=norm(x);GAP=D.gap;save();applyTheme();render();toast("പുനഃസ്ഥാപിച്ചു")})}
+function recs(w){var ks=w=="all"?["azeez","shamla"]:[w],o=[];ks.forEach(function(k){D.gas[k].forEach(function(r){var c={k:k};for(var p in r)c[p]=r[p];o.push(c)})});return o}
+function range(){var R=S.rp,ref=R.ref||today();if(R.per=="custom")return[R.from||ref.slice(0,4)+"-01-01",R.to||today()];
+ if(R.per=="day")return[ref,ref];
+ if(R.per=="week"){var w=(new Date(utc(ref)).getUTCDay()+6)%7,a=plus(ref,-w);return[a,plus(a,6)]}
+ if(R.per=="month"){var y=ref.slice(0,4),m=ref.slice(5,7),l=new Date(Date.UTC(+y,+m,0)).getUTCDate();return[y+"-"+m+"-01",y+"-"+m+"-"+String(l).padStart(2,"0")]}
+ return[ref.slice(0,4)+"-01-01",ref.slice(0,4)+"-12-31"]}
+function sm(l,f){return l.reduce(function(s,r){return s+(+f(r)||0)},0)}
+function build(){var R=S.rp,rg=range(),a=rg[0],b=rg[1],ks=R.who=="all"?["azeez","shamla"]:[R.who],all=recs(R.who),o={head:[],rows:[],foot:[]};
+ var dk=function(r){return r.del||r.book||""},inr=function(r){var d=dk(r);return d&&d>=a&&d<=b},pr=function(r){return r.price};
+ o.sub=(R.who=="all"?"രണ്ട് കണക്ഷനും":NAMES[R.who])+", "+(R.kind=="pending"?"എല്ലാ കാലത്തെയും":fmt(a)+" മുതൽ "+fmt(b)+" വരെ")+", തയ്യാറാക്കിയത് "+fmt(today());
+ if(["inv","cat","purch","cons","expiry"].indexOf(R.kind)>=0){invBuild(R,o,a,b)}else if(R.kind=="ledger"){o.title="ഗ്യാസ് രേഖകൾ";o.head=["കണക്ഷൻ","ബുക്കിംഗ്","റഫറൻസ്","ഡെലിവറി","വില ₹","പണം","പണം നൽകിയത്","UPI റഫ."];
+  var L=all.filter(inr).sort(function(x,y){return dk(x)<dk(y)?-1:1});
+  o.rows=L.map(function(r){return[NAMES[r.k],fmt(r.book),r.ref||"-",fmt(r.del),r.price||"-",r.del?(r.paid?"നൽകി":"ബാക്കി"):"-",fmt(r.pdate),r.upi||"-"]});
+  o.foot=[["ആകെ ("+L.length+" രേഖ)","","","",sm(L,pr),"","",""],["നൽകിയത്","","","",sm(L.filter(function(r){return r.paid}),pr),"","",""],["ബാക്കി","","","",sm(L.filter(function(r){return r.del&&!r.paid}),pr),"","",""]]}
+ else if(R.kind=="family"){o.title="കുടുംബ ഗ്യാസ് ചെലവ്";o.sub="രണ്ട് കണക്ഷനും, "+fmt(a)+" മുതൽ "+fmt(b)+" വരെ, തയ്യാറാക്കിയത് "+fmt(today());o.head=["മാസം",NAMES.azeez,NAMES.shamla,"ആകെ ₹"];
+  var m={};recs("all").filter(inr).forEach(function(r){var k=dk(r).slice(0,7);m[k]=m[k]||{azeez:0,shamla:0};m[k][r.k]+=+r.price||0});
+  var az=0,sh=0;Object.keys(m).sort().forEach(function(k){az+=m[k].azeez;sh+=m[k].shamla;o.rows.push([k.slice(5)+"/"+k.slice(0,4),m[k].azeez,m[k].shamla,m[k].azeez+m[k].shamla])});
+  o.foot=[["ആകെ",az,sh,az+sh]]}
+ else if(R.kind=="pay"){o.title="പേയ്മെന്റ് റിപ്പോർട്ട്";o.head=["പണം നൽകിയ തീയതി","കണക്ഷൻ","ഡെലിവറി","തുക ₹","UPI റഫ."];
+  var P=all.filter(function(r){return r.paid&&r.pdate&&r.pdate>=a&&r.pdate<=b}).sort(function(x,y){return x.pdate<y.pdate?-1:1});
+  o.rows=P.map(function(r){return[fmt(r.pdate),NAMES[r.k],fmt(r.del),r.price||"-",r.upi||"-"]});o.foot=[["ആകെ ("+P.length+")","","",sm(P,pr),""]]}
+ else if(R.kind=="pending"){o.title="പണം ബാക്കി റിപ്പോർട്ട്";o.head=["കണക്ഷൻ","ഡെലിവറി","വില ₹","കഴിഞ്ഞ ദിവസം"];
+  var Q=all.filter(function(r){return r.del&&!r.paid}).sort(function(x,y){return x.del<y.del?-1:1});
+  o.rows=Q.map(function(r){return[NAMES[r.k],fmt(r.del),r.price||"-",diff(today(),r.del)]});o.foot=[["ആകെ ബാക്കി ("+Q.length+")","",sm(Q,pr),""]]}
+ else if(R.kind=="interval"){o.title="ബുക്കിംഗ് / ഡെലിവറി ഇടവേള";o.head=["കണക്ഷൻ","മുൻ ഡെലിവറി","ഈ ഡെലിവറി","ഇടവേള (ദിവസം)","ബുക്കിംഗ് മുതൽ ഡെലിവറി വരെ (ദിവസം)"];
+  ks.forEach(function(k){var d=D.gas[k].filter(function(r){return r.del}).sort(function(x,y){return x.del<y.del?-1:1}),g=[];
+   d.forEach(function(r,i){if(i==0||r.del<a||r.del>b)return;var n=diff(r.del,d[i-1].del);g.push(n);o.rows.push([NAMES[k],fmt(d[i-1].del),fmt(r.del),n,r.book?diff(r.del,r.book):"-"])});
+   if(g.length)o.foot.push(["ശരാശരി - "+NAMES[k],"","",Math.round(sm(g,function(x){return x})/g.length),""])})}
+ else{o.title="ഗ്യാസ് ഉപയോഗ ആരംഭ തീയതി";o.head=["കണക്ഷൻ","ഉപയോഗം തുടങ്ങിയത്","ഡെലിവറി","അടുത്ത ഉപയോഗ ആരംഭം","ഉപയോഗിച്ച ദിവസം"];
+  ks.forEach(function(k){var u=D.gas[k].filter(function(r){return r.start}).sort(function(x,y){return x.start<y.start?-1:1});
+   u.forEach(function(r,i){if(r.start<a||r.start>b)return;var n=u[i+1];o.rows.push([NAMES[k],fmt(r.start),fmt(r.del),n?fmt(n.start):"ഇപ്പോൾ ഉപയോഗത്തിൽ",n?diff(n.start,r.start):diff(today(),r.start)+" (ഇതുവരെ)"])})})}
+ return o}
+var CATS=["അരിയും ധാന്യങ്ങളും","പച്ചക്കറികൾ","പഴങ്ങൾ","ഇറച്ചിയും മീനും","പാലും പാലുൽപ്പന്നങ്ങളും","പലചരക്ക്","ചായയും കാപ്പിയും","ക്ലീനിംഗ് ഉൽപ്പന്നങ്ങൾ","പേഴ്സണൽ കെയർ","മറ്റ് വീട്ടുസാധനങ്ങൾ"],KL={open:"ആരംഭ സ്റ്റോക്ക്",add:"വാങ്ങൽ / ചേർത്തു",reduce:"ഉപയോഗം",adjust:"തിരുത്തൽ"};
+var CAT=[[0,"മട്ട അരി,പച്ചരി,ബിരിയാണി അരി,ജീരകശാല അരി,ബസ്മതി അരി,പുഴുക്കലരി,ഗോതമ്പ്,റവ,അരിപ്പൊടി,പുട്ടുപൊടി,അപ്പപ്പൊടി,ഇടിയപ്പം പൊടി,മൈദ,ആട്ട,കടലമാവ്,കോൺഫ്ലോർ,ഓട്സ്,അവൽ,സേമിയ,ചെറുപയർ,വൻപയർ,കടല,വെള്ളക്കടല,പരിപ്പ്,തുവരപ്പരിപ്പ്,ഉഴുന്ന്,മുതിര,രാജ്മ,സോയാബീൻ,പരിപ്പ് മിക്സ്"],[1,"സവാള,ചെറിയ ഉള്ളി,തക്കാളി,ഉരുളക്കിഴങ്ങ്,പച്ചമുളക്,ഇഞ്ചി,വെളുത്തുള്ളി,കറിവേപ്പില,മല്ലിയില,പുതിനയില,നാരങ്ങ,ചീര,മുരിങ്ങയില,മത്തയില,ഉലുവയില,പാലക് ചീര,കാരറ്റ്,ബീൻസ്,ബീറ്റ്റൂട്ട്,കാബേജ്,കോളിഫ്ലവർ,പച്ചക്കായ,വെള്ളരിക്ക,കുമ്പളങ്ങ,മത്തങ്ങ,പടവലങ്ങ,പാവയ്ക്ക,വഴുതനങ്ങ,വെണ്ടയ്ക്ക,മുരിങ്ങക്കായ,അമരയ്ക്ക,പയർ,ചേന,ചേമ്പ്,കൂർക്ക,കപ്പ,ചുരക്ക,കോവയ്ക്ക,കൂൺ,കാപ്സിക്കം,ബ്രോക്കോളി,ലെറ്റ്യൂസ്,സ്പ്രിംഗ് ഒണിയൻ"],[2,"നേന്ത്രപ്പഴം,പൂവൻപഴം,പാളയംകോടൻ,റോബസ്റ്റ,ഞാലിപ്പൂവൻ,ആപ്പിൾ,ഓറഞ്ച്,മുസംബി,മുന്തിരി,മാതളം,പപ്പായ,മാമ്പഴം,ചക്ക,പൈനാപ്പിൾ,തണ്ണിമത്തൻ,മസ്ക്മെലൺ,പേരയ്ക്ക,സപ്പോട്ട,സീതപ്പഴം,സ്ട്രോബെറി,കിവി,അവക്കാഡോ,തേങ്ങ,ഈന്തപ്പഴം"],[3,"ബ്രോയിലർ ചിക്കൻ,നാടൻ കോഴി,ചിക്കൻ ബ്രെസ്റ്റ്,ചിക്കൻ ലെഗ് പീസ്,ചിക്കൻ വിങ്സ്,ചിക്കൻ ലിവർ,ചിക്കൻ മിൻസ്,മട്ടൺ,ബീഫ്,പോർക്ക്,ബീഫ് എല്ല്,ബീഫ് ലിവർ,ബീഫ് മിൻസ്,മത്തി,അയല,ചൂര,നെയ്മീൻ,ആവോലി,കിളിമീൻ,കരിമീൻ,ചെമ്മീൻ,കൂന്തൾ,ഞണ്ട്,സ്രാവ്,കേര,തിലാപ്പിയ,കല്ലുമ്മക്കായ,കോഴിമുട്ട,താറാവ് മുട്ട,കാടമുട്ട"],[4,"പാൽ,തൈര്,മോര്,വെണ്ണ,നെയ്യ്,പനീർ,ചീസ്,യോഗർട്ട്,ലസ്സി,പാൽപ്പൊടി,കണ്ടൻസ്ഡ് മിൽക്ക്,ക്രീം"],[6,"ചായപ്പൊടി,കാപ്പിപ്പൊടി,ഗ്രീൻ ടീ,ഇൻസ്റ്റന്റ് കോഫി,ഹോർലിക്സ്,ബൂസ്റ്റ്,ചായ,കാപ്പി"],[7,"പാത്രം കഴുകുന്ന ലിക്വിഡ്,ഡിഷ് വാഷ് ബാർ,സ്ക്രബർ,സ്റ്റീൽ സ്ക്രബർ,സ്പോഞ്ച്,അടുക്കള ടിഷൂ,അലുമിനിയം ഫോയിൽ,ക്ലിംഗ് ഫില്മ്,വേസ്റ്റ് കവറുകൾ,ഫ്ലോർ ക്ലീനർ,ഫിനോയിൽ,ടോയ്ലറ്റ് ക്ലീനർ,ബാത്ത്റൂം ക്ലീനർ,ഗ്ലാസ് ക്ലീനർ,ടൈൽ ക്ലീനർ,ബ്ലീച്ചിംഗ് പൗഡർ,അണുനാശിനി,ചൂല്,മോപ്പ്,ഡസ്റ്റർ,ബക്കറ്റ്,ചവിട്ടി,വേസ്റ്റ് ബിൻ,വാഷിംഗ് പൗഡർ,ലിക്വിഡ് ഡിറ്റർജന്റ്,ഫാബ്രിക് കണ്ടീഷണർ,സ്റ്റെയിൻ റിമൂവർ,ബ്ലീച്,തുണി ഉണക്കാനുള്ള ക്ലിപ്പുകൾ"],[8,"ബാത്ത് സോപ്പ്,ഹാൻഡ് വാഷ്,ഷാംപൂ,കണ്ടീഷണർ,ടൂത്ത് പേസ്റ്റ്,ടൂത്ത് ബ്രഷ്,മോത്ത് വാഷ്,ഫേസ് വാഷ്,ബോഡി ലോഷൻ,സൺസ്ക്രീൻ,ഫേസ് ക്രീം,ഹെയർ ഒയിൽ,ചീപ്പ്,നെയിൽ കട്ടർ,ടിഷൂ പേപ്പർ,കോട്ടൺ,ഇയർ ബഡ്സ്,പെർഫ്യൂം,ഡിയോഡറന്റ്,സാനിറ്റൈസർ"],[5,"മുളകുപൊടി,മല്ലിപ്പൊടി,മഞ്ഞൾപ്പൊടി,കുരുമുളക്,ജീരകം,പെരുംജീരകം,ഉലുവ,കടുക്,ഏലക്ക,ഗ്രാമ്പൂ,പട്ട,ബിരിയാണി മസാല,ഗരം മസാല,ചിക്കൻ മസാല,മീൻ മസാല,ഇറച്ചി മസാല,സാമ്പാർ പൊടി,രസം പൊടി,കായം,വറ്റൽമുളക്,ഉണക്ക കറിവേപ്പില,വെളിച്ചെണ്ണ,സൺഫ്ലവർ ഓയിൽ,റൈസ് ബ്രാൻ ഓയിൽ,പഞ്ചസാര,ശർക്കര,ഉപ്പ്,വിനാഗിരി,സോയ സോസ്,ടൊമാറ്റോ സോസ്,ചില്ലി സോസ്,തേങ്ങാപ്പാൽ,തേൻ,അച്ചാർ,പപ്പടം,ഉണക്കമീൻ,ബ്രെഡ്,ബൺ,പാൽ ബിസ്ക്കറ്റ്,മാരി ബിസ്ക്കറ്റ്,ക്രീം ബിസ്ക്കറ്റ്,റസ്ക്,കേക്ക്,ചിപ്സ്,മിക്സ്ചർ,നിലക്കടല,കശുവണ്ടി,ബദാം,പിസ്ത,വാൾനട്ട്,കോൺഫ്ലേക്സ്,മ്യൂസ്ലി,ചോക്ലറ്റ്,ജാം,പീനട്ട് ബട്ടർ,കുടിവെള്ളം,മിനറൽ വാട്ടർ,ജ്യൂസ്,സ്ക്വാഷ്,സോഫ്റ്റ് ഡ്രിങ്ക്സ്,നാരങ്ങാ ജ്യൂസ്,തേങ്ങാവെള്ളം,മിൽക്ക് ഷേക്ക് മിക്സ്"],[9,"ഫസ്റ്റ് എയ്ഡ് ബോക്സ്,ബാൻഡേജ്,മെഡിക്കൽ ടേപ്പ്,ആന്റിസെപ്റ്റിക് ലിക്വിഡ്,തെർമോമീറ്റർ,ORS,മരുന്ന് ബോക്സ്,ഗ്ലൂക്കോസ്,ഹോട്ട് വാട്ടർ ബാഗ്,LPG ഗ്യാസ് റീഫിൽ,ഗ്യാസ് ലൈറ്റർ,ഗ്യാസ് ഹോസ്,ബാറ്ററി,LED ബൾബ്,ട്യൂബ് ലൈറ്റ്,എക്സ്റ്റൻഷൻ ബോർഡ്,മൊബൈൽ ചാർജർ,ചാർജിംഗ് കേബിൾ,സെൽ,ഫ്യൂസ്,ഇൻസുലേഷൻ ടേപ്പ്,കൊതുകുതിരി,കൊതുക് ലിക്വിഡ്,കീടനാശിനി,ടോർച്,കുട,തയ്യൽ നൂൽ,സൂചി,സേഫ്റ്റി പിൻ,ഷർട്ട്,പാന്റ്സ്,ജീൻസ്,മുണ്ട്,ലുങ്ങി,ടി ഷർട്ട്,സാരി,ചുരിദാർ,നൈറ്റി,ടോപ്പ്,ലെഗ്ഗിൻസ്,ഇന്നർവെയർ,ബനിയൻ,ബ്രാ,സ്ലിപ്പർ,ഷൂസ്,സോക്സ്,ബെൽട്ട്,വാലറ്റ്,ഹാൻഡ്ബാഗ്,സ്കൂൾ യൂണിഫോം,സ്കൂൾ ബാഗ്,ഹെയർ ക്ലിപ്പ്,ഹെയർ ബാൻഡ്,ബിന്ദീ,വളകൾ,ഷാൾ,ബ്ലൗസ്,ടവൽ,തോർത്ത്,കൈലി,വാച്ച്,ബെഡ്ഷീറ്റ്,തലയണ,തലയണ കവർ,പുതപ്പ്,ബെഡ് കവർ,കൊതുകുവല,കർടൻ,മാറ്റ്,ബാത്ത്റൂം മാറ്റ്,മഗ്,സോപ്പ് സ്റ്റാൻഡ്,ടൂത്ത് ബ്രഷ് ഹോൾഡർ,ഷവർ കർടൻ,ടിഷൂ റോൾ,കത്തി,ചോപ്പിംഗ് ബോർഡ്,പാത്രങ്ങൾ,പ്രഷർ കുക്കർ,ഫ്രൈയിംഗ് പാൻ,ദോശക്കല്ല്,ചട്ടുകം,തവി,അരിപ്പ,അളവ് കപ്പ്,സ്റ്റോറേജ് കണ്ടെയ്നറുകൾ,വെള്ളക്കുപ്പി,ലഞ്ച് ബോക്സ്"]],CM=null;
+function cmap(){if(!CM){CM={};CAT.forEach(function(g){g[1].split(",").forEach(function(n){n=n.trim();if(n&&CM[n]==null)CM[n]=g[0]})})}return CM}
+function fldl(id,lb,ty,v){return fld(id,lb,ty,v).replace("<input ",'<input list="cl" autocomplete="off" ')+'<datalist id="cl">'+Object.keys(cmap()).map(function(n){return'<option value="'+esc(n)+'">'}).join("")+'</datalist>'}
+function cats(){return CATS.concat(D.inv.cats)}
+function bal(it){return Math.round(sm(it.tx,function(t){return t.q})*1000)/1000}
+function xd(it){return it.exp?diff(it.exp,today()):null}
+function xs(it){var d=xd(it);if(d==null||bal(it)<=0)return{c:"info",t:"",d:null};return d<0?{c:"bad",t:"കാലാവധി കഴിഞ്ഞു",d:d}:d<=7?{c:"bad",t:"7 ദിവസത്തിനകം ("+d+")",d:d}:d<=30?{c:"soon",t:"30 ദിവസത്തിനകം ("+d+")",d:d}:{c:"ok",t:"",d:d}}
+function low(it){return it.min!==""&&it.min!=null&&bal(it)<=+it.min}
+function fld(id,lb,ty,v){return'<label for="'+id+'">'+lb+'</label><input id="'+id+'" type="'+ty+'" step="any" value="'+esc(v)+'">'}
+function sel(id,lb,arr,v){return'<label for="'+id+'">'+lb+'</label><select id="'+id+'">'+arr.map(function(x){return'<option value="'+esc(x[0])+'"'+(x[0]==v?" selected":"")+'>'+esc(x[1])+'</option>'}).join("")+'</select>'}
+function sheet(h){var o=$('<div class="ov"><div class="sheet">'+h+'</div></div>');openOv(o);return o}
+function cnt(){var c={x:0,w7:0,w30:0,low:0,up:[]};D.inv.items.forEach(function(i){var s=xs(i);if(s.d!=null){if(s.d<0)c.x++;else if(s.d<=7)c.w7++;else if(s.d<=30)c.w30++;if(s.d<=30)c.up.push({i:i,d:s.d})}if(low(i))c.low++});c.up.sort(function(x,y){return x.d-y.d});return c}
+function invCard(a){if(!D.inv.items.length)return;var c=cnt(),d=$('<div class="card"><b>ഇൻവെന്ററി അലേർട്ടുകൾ</b><div style="margin:10px 0;display:flex;gap:8px;flex-wrap:wrap"></div></div>');
+ [["കാലാവധി കഴിഞ്ഞു",c.x,"bad","exp0"],["7 ദിവസത്തിനകം",c.w7,"bad","exp7"],["30 ദിവസത്തിനകം",c.w30,"soon","exp30"],["സ്റ്റോക്ക് കുറവ്",c.low,"info","low"]].forEach(function(t){var s=$('<span class="chip '+(t[1]?t[2]:"ok")+'" style="cursor:pointer">'+t[0]+": "+t[1]+'</span>');s.onclick=function(){S.iv=S.iv||{cat:"all",s:"name"};S.iv.f=t[3];S.tab="inv";render()};d.children[1].appendChild(s)});
+ c.up.slice(0,5).forEach(function(u){d.appendChild($('<div class="rec row"><span>'+esc(u.i.name)+'</span><span class="mute">'+(u.d<0?"കഴിഞ്ഞു":u.d+" ദിവസം")+", "+fmt(u.i.exp)+'</span></div>'))});a.appendChild(d)}
+function inv(a){S.iv=S.iv||{cat:"all",f:"all",s:"name"};var V=S.iv;V.f=V.f||"all";a.innerHTML="<h1>ഇൻവെന്ററി</h1>";invCard(a);
+ var ad=$('<button style="width:100%">+ പുതിയ സാധനം</button>');ad.onclick=function(){itemForm()};a.appendChild(ad);
+ var c=$('<div class="card" style="margin-top:12px">'+sel("vc","വിഭാഗം",[["all","എല്ലാം"]].concat(cats().map(function(x){return[x,x]})),V.cat)+sel("vf","ഫിൽട്ടർ",[["all","എല്ലാം"],["low","സ്റ്റോക്ക് കുറവ്"],["exp0","കാലാവധി കഴിഞ്ഞത്"],["exp7","7 ദിവസത്തിനകം"],["exp30","30 ദിവസത്തിനകം"]],V.f)+sel("vs","ക്രമം",[["name","പേര്"],["exp","കാലാവധി (അടുത്തത് ആദ്യം)"]],V.s)+'</div>');
+ [["vc","cat"],["vf","f"],["vs","s"]].forEach(function(x){c.querySelector("#"+x[0]).onchange=function(){V[x[1]]=this.value;render(1)}});a.appendChild(c);
+ var L=D.inv.items.filter(function(i){if(V.cat!="all"&&i.cat!=V.cat)return false;var d=xs(i).d;return V.f=="all"||(V.f=="low"&&low(i))||(V.f=="exp0"&&d!=null&&d<0)||(V.f=="exp7"&&d!=null&&d>=0&&d<=7)||(V.f=="exp30"&&d!=null&&d>7&&d<=30)});
+ L.sort(function(x,y){if(V.s=="exp"){var p=x.exp||"9999",q=y.exp||"9999";return p<q?-1:p>q?1:0}return x.name.localeCompare(y.name)});
+ if(!L.length)a.appendChild($('<p class="mute">സാധനങ്ങൾ ഇല്ല.</p>'));
+ L.forEach(function(i){var s=xs(i),d=$('<div class="card"><div class="row"><b>'+esc(i.name)+'</b><span class="big" style="font-size:22px">'+bal(i)+' <span class="mute">'+esc(i.unit)+'</span></span></div><div class="mute">'+esc(i.cat)+(i.exp?"<br>കാലാവധി: "+fmt(i.exp):"")+(i.min!==""?"<br>കുറഞ്ഞ നില: "+esc(i.min):"")+(i.note?"<br>"+esc(i.note):"")+'</div><div style="margin-top:8px">'+(low(i)?'<span class="chip bad">സ്റ്റോക്ക് കുറവ്</span> ':"")+(s.t?'<span class="chip '+s.c+'">'+s.t+'</span>':"")+'</div><div class="btns" style="flex-wrap:wrap"></div></div>'),bt=d.querySelector(".btns");
+  [["സ്റ്റോക്ക്","",function(){stockForm(i)}],["ചരിത്രം","ghost",function(){hist(i)}],["തിരുത്തുക","ghost",function(){itemForm(i)}],["ഇല്ലാതാക്കുക","danger",function(){confirmBox("സാധനം ഇല്ലാതാക്കണോ?","<p>"+esc(i.name)+" യുടെ എല്ലാ സ്റ്റോക്ക് ചരിത്രവും നഷ്ടപ്പെടും.</p>",function(){D.inv.items=D.inv.items.filter(function(x){return x.id!=i.id});save();render();toast("ഇല്ലാതാക്കി")})}]].forEach(function(t){var b=$('<button class="sm '+t[1]+'">'+t[0]+'</button>');b.onclick=t[2];bt.appendChild(b)});a.appendChild(d)})}
+function itemForm(it){var isNew=!it;it=it||{id:"i"+Date.now(),name:"",cat:CATS[9],unit:"",min:"",exp:"",note:"",tx:[]};
+ var o=sheet('<h2 style="margin-top:0">'+(isNew?"പുതിയ സാധനം":"സാധനം തിരുത്തുക")+'</h2>'+fldl("nm","സാധനത്തിന്റെ പേര് *","text",it.name)+sel("ct","വിഭാഗം",cats().map(function(x){return[x,x]}).concat([["__new","+ പുതിയ വിഭാഗം"]]),it.cat)+'<input id="nc" placeholder="പുതിയ വിഭാഗത്തിന്റെ പേര്" style="display:none;margin-top:8px">'+fld("un","യൂണിറ്റ് (കിലോ, ലിറ്റർ, എണ്ണം...)","text",it.unit)+(isNew?fld("q0","ആരംഭ സ്റ്റോക്ക് (Opening)","number","")+fld("pd","വാങ്ങിയ തീയതി","date",today())+fld("pp","വാങ്ങിയ വില (₹)","number",""):"")+fld("ex","കാലാവധി തീയതി (Expiry)","date",it.exp)+fld("mn","കുറഞ്ഞ സ്റ്റോക്ക് നില","number",it.min)+fld("nt","കുറിപ്പ്","text",it.note)+'<p class="mute" id="err" style="color:var(--bad)"></p><div class="btns"><button class="ghost" id="cx">റദ്ദാക്കുക</button><button id="sv">സേവ് ചെയ്യുക</button></div>'),g=function(i){return o.querySelector("#"+i)};
+ g("nm").oninput=g("nm").onchange=function(){var x=cmap()[this.value.trim()];if(x!=null&&isNew&&g("ct").value==CATS[9])g("ct").value=CATS[x]};g("ct").onchange=function(){g("nc").style.display=this.value=="__new"?"block":"none"};g("cx").onclick=function(){closeOv(o)};
+ g("sv").onclick=function(){var n=g("nm").value.trim(),ct=g("ct").value=="__new"?g("nc").value.trim():g("ct").value,q0=isNew?(+g("q0").value||0):0,err="";
+  if(!n)err="പേര് ചേർക്കുക.";else if(!ct)err="വിഭാഗത്തിന്റെ പേര് ചേർക്കുക.";
+  else if(q0<0)err="സ്റ്റോക്ക് നെഗറ്റീവ് ആകരുത്.";
+  else if(D.inv.items.some(function(x){return x.id!=it.id&&x.name.toLowerCase()==n.toLowerCase()&&x.cat==ct}))err="ഈ സാധനം ഇതിനകം ഉണ്ട് (ഇരട്ട രേഖ).";
+  if(err){g("err").textContent=err;return}
+  confirmBox(isNew?"പുതിയ സാധനം സേവ് ചെയ്യണോ?":"മാറ്റങ്ങൾ സേവ് ചെയ്യണോ?","<p>"+esc(n)+", "+esc(ct)+(q0?"<br>ആരംഭ സ്റ്റോക്ക്: "+q0:"")+"</p>",function(){
+   if(cats().indexOf(ct)<0)D.inv.cats.push(ct);
+   var x={id:it.id,name:n,cat:ct,unit:g("un").value.trim()||"എണ്ണം",min:g("mn").value,exp:g("ex").value,note:g("nt").value.trim(),tx:it.tx};
+   if(q0>0)x.tx=[{id:"t"+Date.now(),d:g("pd").value||today(),k:"open",q:q0,p:g("pp").value,n:"ആരംഭ സ്റ്റോക്ക്",ts:Date.now()}];
+   D.inv.items=D.inv.items.filter(function(y){return y.id!=it.id});D.inv.items.push(x);save();closeOv(o);render();toast("സേവ് ചെയ്തു")})}}
+function stockForm(it){var o=sheet('<h2 style="margin-top:0">'+esc(it.name)+' - സ്റ്റോക്ക്</h2><p class="mute">ഇപ്പോഴത്തെ ബാക്കി: <b>'+bal(it)+" "+esc(it.unit)+'</b></p>'+sel("tp","പ്രവൃത്തി",[["add","സ്റ്റോക്ക് ചേർക്കുക (വാങ്ങൽ)"],["reduce","സ്റ്റോക്ക് കുറയ്ക്കുക (ഉപയോഗം)"],["adjust","സ്റ്റോക്ക് തിരുത്തുക (Adjust)"]],"add")+'<label for="qt" id="ql">ചേർക്കുന്ന അളവ്</label><input id="qt" type="number" step="any">'+fld("dt","തീയതി","date",today())+'<div id="pw">'+fld("pr","വാങ്ങിയ വില (₹)","number","")+fld("ex","പുതിയ കാലാവധി (ഓപ്ഷണൽ)","date","")+'</div>'+fld("nt","കുറിപ്പ്","text","")+'<p class="mute" id="err" style="color:var(--bad)"></p><div class="btns"><button class="ghost" id="cx">റദ്ദാക്കുക</button><button id="sv">സേവ് ചെയ്യുക</button></div>'),g=function(i){return o.querySelector("#"+i)};
+ g("tp").onchange=function(){g("ql").textContent={add:"ചേർക്കുന്ന അളവ്",reduce:"കുറയ്ക്കുന്ന അളവ്",adjust:"എണ്ണിനോക്കിയ ശരിയായ ബാക്കി"}[this.value];g("pw").style.display=this.value=="add"?"block":"none"};
+ g("cx").onclick=function(){closeOv(o)};
+ g("sv").onclick=function(){var t=g("tp").value,v=g("qt").value,q=+v,cur=bal(it),dl=q,err="",d=g("dt").value||today();
+  if(v===""||!(q>=0)||(t!="adjust"&&q<=0))err="അളവ് ശരിയായി ചേർക്കുക.";
+  else if(t=="reduce"){dl=-q;if(q>cur)err="ബാക്കിയേക്കാൾ കൂടുതൽ കുറയ്ക്കാൻ കഴിയില്ല."}
+  else if(t=="adjust"){dl=Math.round((q-cur)*1000)/1000;if(!dl)err="മാറ്റമില്ല, ബാക്കി അതു തന്നെയാണ്."}
+  var ls=it.tx[it.tx.length-1];if(!err&&ls&&ls.d==d&&ls.k==t&&ls.q==dl&&Date.now()-(ls.ts||0)<10000)err="ഇത് കഴിഞ്ഞ നിമിഷത്തിൽ സേവ് ചെയ്തതാണ് (ഇരട്ട രേഖ).";
+  if(err){g("err").textContent=err;return}
+  confirmBox("സ്റ്റോക്ക് സ്ഥിരീകരിക്കണോ?","<p>"+esc(it.name)+": "+KL[t]+" "+(dl>0?"+":"")+dl+" "+esc(it.unit)+"<br>പുതിയ ബാക്കി: "+Math.round((cur+dl)*1000)/1000+"</p>",function(){
+   var nx=t=="add"?g("ex").value:"";it.tx.push({id:"t"+Date.now(),d:d,k:t,q:dl,p:t=="add"?g("pr").value:"",n:g("nt").value.trim()+(nx?" (കാലാവധി "+fmt(nx)+")":""),ts:Date.now()});if(nx)it.exp=nx;save();closeOv(o);render();toast("സേവ് ചെയ്തു")})}}
+function hist(it){var run=0,rows=it.tx.slice().sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0}).map(function(t){run=Math.round((run+t.q)*1000)/1000;return{t:t,b:run}}).reverse();
+ var o=sheet('<h2 style="margin-top:0">'+esc(it.name)+' - ചരിത്രം</h2>'+(rows.length?rows.map(function(r){return'<div class="rec"><div class="row"><b>'+fmt(r.t.d)+'</b><span class="chip '+(r.t.q<0?"bad":"ok")+'">'+KL[r.t.k]+" "+(r.t.q>0?"+":"")+r.t.q+" "+esc(it.unit)+'</span></div><div class="mute">ബാക്കി: '+r.b+(r.t.p?", വില ₹"+esc(r.t.p):"")+(r.t.n?"<br>"+esc(r.t.n):"")+'</div></div>'}).join(""):'<p class="mute">ചരിത്രം ഇല്ല.</p>')+'<div class="btns"><button id="cx">അടയ്ക്കുക</button></div>');o.querySelector("#cx").onclick=function(){closeOv(o)}}
+function invBuild(R,o,a,b){var I=D.inv.items,k=R.kind,inr=function(t){return t.d>=a&&t.d<=b},byn=function(x,y){return x.name.localeCompare(y.name)};
+ o.sub=(k=="inv"||k=="expiry"?"ഇന്നത്തെ നില":fmt(a)+" മുതൽ "+fmt(b)+" വരെ")+", തയ്യാറാക്കിയത് "+fmt(today());
+ function txs(f){var r=[];I.forEach(function(i){i.tx.forEach(function(t){if(f(t))r.push({i:i,t:t})})});return r.sort(function(x,y){return x.t.d<y.t.d?-1:1})}
+ if(k=="inv"){o.title="ഇൻവെന്ററി സ്റ്റോക്ക് ബാലൻസ്";o.head=["സാധനം","വിഭാഗം","ബാക്കി","യൂണിറ്റ്","കുറഞ്ഞ നില","നില"];
+  o.rows=I.slice().sort(byn).map(function(i){var s=xs(i);return[i.name,i.cat,bal(i),i.unit,i.min||"-",(low(i)?"സ്റ്റോക്ക് കുറവ്":"ശരി")+(s.t?", "+s.t:"")]});o.foot=[["ആകെ "+I.length+" സാധനം","","","","",""]]}
+ else if(k=="cat"){o.title="വിഭാഗം തിരിച്ചുള്ള റിപ്പോർട്ട്";o.head=["വിഭാഗം","സാധനങ്ങൾ","സ്റ്റോക്ക് കുറവ്","വാങ്ങിയ തുക ₹"];var m={};
+  I.forEach(function(i){var c=m[i.cat]=m[i.cat]||{n:0,l:0,p:0};c.n++;if(low(i))c.l++;i.tx.forEach(function(t){if((t.k=="open"||t.k=="add")&&inr(t))c.p+=+t.p||0})});
+  var n=0,l=0,p=0;Object.keys(m).sort().forEach(function(c){n+=m[c].n;l+=m[c].l;p+=m[c].p;o.rows.push([c,m[c].n,m[c].l,m[c].p])});o.foot=[["ആകെ",n,l,p]]}
+ else if(k=="purch"){o.title="വാങ്ങൽ ചരിത്രം";o.head=["തീയതി","സാധനം","വിഭാഗം","അളവ്","വില ₹"];
+  var P=txs(function(t){return(t.k=="open"||t.k=="add")&&inr(t)});o.rows=P.map(function(r){return[fmt(r.t.d),r.i.name,r.i.cat,r.t.q+" "+r.i.unit,r.t.p||"-"]});o.foot=[["ആകെ ("+P.length+")","","","",sm(P,function(r){return r.t.p})]]}
+ else if(k=="cons"){o.title="ഉപയോഗ ചരിത്രം";o.head=["തീയതി","സാധനം","വിഭാഗം","ഉപയോഗിച്ച അളവ്"];
+  var C=txs(function(t){return t.k=="reduce"&&inr(t)});o.rows=C.map(function(r){return[fmt(r.t.d),r.i.name,r.i.cat,-r.t.q+" "+r.i.unit]});o.foot=[["ആകെ രേഖകൾ "+C.length,"","",""]]}
+ else{o.title="കാലാവധി (Expiry) റിപ്പോർട്ട്";o.head=["സാധനം","വിഭാഗം","കാലാവധി","ബാക്കി ദിവസം","സ്റ്റോക്ക്","നില"];
+  var E=I.filter(function(i){return i.exp}).sort(function(x,y){return x.exp<y.exp?-1:1});
+  o.rows=E.map(function(i){var d=xd(i);return[i.name,i.cat,fmt(i.exp),d,bal(i)+" "+i.unit,bal(i)<=0?"സ്റ്റോക്ക് ഇല്ല":d<0?"കാലാവധി കഴിഞ്ഞു":d<=7?"7 ദിവസത്തിനകം":d<=30?"30 ദിവസത്തിനകം":"ശരി"]});o.foot=[["ആകെ "+E.length,"","","","",""]]}}
+function csv(o){var q=function(x){return'"'+String(x==null?"":x).replace(/"/g,'""')+'"'};return"\ufeff"+[o.head].concat(o.rows,o.foot).map(function(r){return r.map(q).join(",")}).join("\r\n")}
+function htmlDoc(o){var td=function(x){return"<td>"+esc(x)+"</td>"},th=function(x){return"<th>"+esc(x)+"</th>"},tr=function(r){return"<tr>"+r.map(td).join("")+"</tr>"};
+ return'<!DOCTYPE html><html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(o.title)+'</title><style>@page{size:A4;margin:14mm}body{font:14px/1.5 "Noto Sans Malayalam",sans-serif;color:#14231c;margin:16px}h1{color:#1f8a5b;font-size:20px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #ccc;padding:5px 7px;text-align:left}th{background:#e7f3ed}tfoot td{font-weight:700}.f{margin-top:18px;color:#5d6e65;font-size:11px}</style></head><body><h1>'+esc(o.title)+'</h1><p>'+esc(o.sub)+'</p><table><thead><tr>'+o.head.map(th).join("")+'</tr></thead><tbody>'+o.rows.map(tr).join("")+'</tbody><tfoot>'+o.foot.map(tr).join("")+'</tfoot></table><p class="f">Smart Home Manager · '+esc(MAKER)+' · v'+VER+'</p></body></html>'}
+function reports(a){S.rp=S.rp||{who:"all",per:"month",kind:"ledger",ref:today(),from:"",to:""};var R=S.rp;a.innerHTML="<h1>റിപ്പോർട്ടുകൾ</h1>";
+ function so(id,lb,arr,v){return'<label for="'+id+'">'+lb+'</label><select id="'+id+'">'+arr.map(function(x){return'<option value="'+x[0]+'"'+(x[0]==v?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select>'}
+ var c=$('<div class="card noprint">'+so("kind","റിപ്പോർട്ട്",[["ledger","ഗ്യാസ് രേഖകൾ (ബുക്കിംഗ്/ഡെലിവറി)"],["family","കുടുംബ ഗ്യാസ് ചെലവ് (മാസം തോറും)"],["pay","പേയ്മെന്റ് റിപ്പോർട്ട്"],["pending","പണം ബാക്കി റിപ്പോർട്ട്"],["interval","ബുക്കിംഗ്/ഡെലിവറി ഇടവേള"],["usage","ഗ്യാസ് ഉപയോഗ ആരംഭ തീയതി"],["inv","ഇൻവെന്ററി: സ്റ്റോക്ക് ബാലൻസ്"],["cat","ഇൻവെന്ററി: വിഭാഗം തിരിച്ച്"],["purch","ഇൻവെന്ററി: വാങ്ങൽ ചരിത്രം"],["cons","ഇൻവെന്ററി: ഉപയോഗ ചരിത്രം"],["expiry","കാലാവധി (Expiry) റിപ്പോർട്ട്"]],R.kind)+so("who","കണക്ഷൻ",[["all","രണ്ടും (ഒരുമിച്ച്)"],["azeez",NAMES.azeez],["shamla",NAMES.shamla]],R.who)+so("per","കാലയളവ്",[["day","ദിവസം"],["week","ആഴ്ച"],["month","മാസം"],["year","വർഷം"],["custom","ഇഷ്ടാനുസരണം"]],R.per)+(R.per=="custom"?'<label for="from">മുതൽ</label><input type="date" id="from" value="'+R.from+'"><label for="to">വരെ</label><input type="date" id="to" value="'+R.to+'">':'<label for="ref">ഏത് തീയതി ഉൾപ്പെടുന്ന കാലയളവ്</label><input type="date" id="ref" value="'+R.ref+'">')+'</div>');
+ ["kind","who","per","from","to","ref"].forEach(function(id){var el=c.querySelector("#"+id);if(el)el.onchange=function(){R[id]=this.value;render(1)}});a.appendChild(c);
+ var o=build(),td=function(x){return"<td>"+esc(x)+"</td>"},th=function(x){return"<th>"+esc(x)+"</th>"};
+ var t=$('<div class="card"><h2 style="margin-top:0">'+esc(o.title)+'</h2><p class="mute">'+esc(o.sub)+'</p>'+(o.rows.length?'<div class="tw"><table><thead><tr>'+o.head.map(th).join("")+'</tr></thead><tbody>'+o.rows.map(function(r){return"<tr>"+r.map(td).join("")+"</tr>"}).join("")+'</tbody><tfoot>'+o.foot.map(function(r){return"<tr>"+r.map(td).join("")+"</tr>"}).join("")+'</tfoot></table></div>':'<p>ഈ കാലയളവിൽ രേഖകൾ ഇല്ല.</p>')+'<div class="btns noprint"><button id="pr">അച്ചടി / PDF</button><button class="ghost" id="xl">Excel (CSV)</button><button class="ghost" id="sh">പങ്കിടുക</button></div><p class="mute noprint">PDF-ന്: അച്ചടി തുറന്ന് "PDF ആയി സേവ് ചെയ്യുക" തിരഞ്ഞെടുക്കുക. ആൻഡ്രോയിഡ് ആപ്പിൽ A4 ഫയൽ പങ്കിടും; അത് ബ്രൗസറിൽ തുറന്ന് PDF ആക്കാം.</p></div>');
+ t.querySelector("#pr").onclick=function(){if(native())outFile("report-"+today()+".html","text/html",htmlDoc(o));else window.print()};
+ t.querySelector("#xl").onclick=function(){outFile("report-"+today()+".csv","text/csv",csv(o))};
+ t.querySelector("#sh").onclick=function(){var x=o.title+"\n"+o.sub+"\n"+[o.head].concat(o.rows,o.foot).map(function(r){return r.join("\t")}).join("\n");if(navigator.share){navigator.share({title:o.title,text:x}).catch(function(){})}else{try{navigator.clipboard.writeText(x).then(function(){toast("പകർത്തി")})}catch(e){toast("പങ്കിടാൻ കഴിഞ്ഞില്ല")}}};
+ a.appendChild(t)}
+load();applyTheme();render();
+</script>
+</body>
+</html>
