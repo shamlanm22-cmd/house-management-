@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.shamlanm22_cmd.houseapp",
+        "sha256_cert_fingerprints": ["C3:14:F9:38:E8:E9:A8:CB:7F:9E:0D:F1:1B:A0:24:20:9F:A8:E0:18:41:49:10:96:26:F8:63:6D:8A:DA:62:7D"]
+      }
+    }]
